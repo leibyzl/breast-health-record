@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的健康档案 - 乳腺健康</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="shared.js"></script>
+  <style>
+    body { font-family: 'Noto Sans SC', 'Figtree', sans-serif; }
+    h1,h2,h3,h4 { font-family: 'Figtree', 'Noto Sans SC', sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation-duration: 0.01ms!important; transition-duration: 0.01ms!important; }
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F0FDFA; }
+    ::-webkit-scrollbar-thumb { background: #0891B2; border-radius: 3px; }
+    .nav-link.active { color: #0891B2; border-bottom-color: #0891B2; font-weight: 600; }
+    .article-card { cursor: pointer; }
+    .article-card:hover { box-shadow: 0 4px 12px rgba(8,145,178,0.1); transform: translateY(-1px); }
+    .timeline-dot { width: 12px; height: 12px; border-radius: 50%; background: #0891B2; border: 3px solid #F0FDFA; box-shadow: 0 0 0 2px #0891B2; }
+  </style>
+</head>
+<body class="bg-surface text-body min-h-screen">
+
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">跳转到主要内容</a>
+
+  <!-- Nav -->
+  <nav class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-border-light">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between py-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>
+        </div>
+        <h1 class="font-heading text-base font-bold text-heading">我的健康档案</h1>
+      </div>
+      <button onclick="logout()" class="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-muted hover:text-danger hover:bg-danger-light transition-colors duration-200">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+        退出
+      </button>
+    </div>
+    <!-- Sub nav -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-border-light">
+      <button onclick="showSection('overview')" class="nav-link active cursor-pointer px-4 py-2.5 text-sm border-b-2 border-transparent transition-colors duration-200 whitespace-nowrap" data-section="overview">档案概览</button>
+      <button onclick="showSection('records')" class="nav-link cursor-pointer px-4 py-2.5 text-sm text-muted border-b-2 border-transparent transition-colors duration-200 whitespace-nowrap" data-section="records">检查记录</button>
+      <button onclick="showSection('education')" class="nav-link cursor-pointer px-4 py-2.5 text-sm text-muted border-b-2 border-transparent transition-colors duration-200 whitespace-nowrap" data-section="education">健康科普</button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="pt-28 pb-12 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto">
+
+      <!-- Section: Overview -->
+      <section id="sec-overview" class="section">
+        <!-- Patient Card -->
+        <div class="bg-white rounded-2xl border border-border-light p-6 mb-6">
+          <div class="flex items-start gap-5">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary-light flex items-center justify-center flex-shrink-0">
+              <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h2 class="font-heading text-xl font-bold text-heading" id="p-name"></h2>
+              <div class="flex flex-wrap items-center gap-2 mt-1 mb-3">
+                <span class="text-xs px-2.5 py-1 bg-primary/10 text-primary rounded-full font-medium" id="p-id"></span>
+                <span class="text-xs px-2.5 py-1 bg-cta/10 text-cta-hover rounded-full font-medium" id="p-phase"></span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 text-sm">
+                <div><span class="text-muted text-xs">年龄</span><p class="font-medium text-heading" id="p-age"></p></div>
+                <div><span class="text-muted text-xs">主治医师</span><p class="font-medium text-heading" id="p-doctor"></p></div>
+                <div><span class="text-muted text-xs">确诊日期</span><p class="font-medium text-heading" id="p-diagDate"></p></div>
+                <div><span class="text-muted text-xs">分期</span><p class="font-medium text-heading" id="p-stage"></p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key cards -->
+        <div class="grid sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-white rounded-xl border border-border-light p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center"><svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0"/></svg></div>
+              <span class="text-xs text-muted">分子分型</span>
+            </div>
+            <p class="text-lg font-bold text-heading" id="p-molecular"></p>
+          </div>
+          <div class="bg-white rounded-xl border border-border-light p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-8 h-8 rounded-lg bg-info-light flex items-center justify-center"><svg class="w-4 h-4 text-info" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg></div>
+              <span class="text-xs text-muted">当前治疗</span>
+            </div>
+            <p class="text-lg font-bold text-heading" id="p-treatment"></p>
+          </div>
+          <div class="bg-white rounded-xl border border-border-light p-4">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-8 h-8 rounded-lg bg-warning-light flex items-center justify-center"><svg class="w-4 h-4 text-warning" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg></div>
+              <span class="text-xs text-muted">下次复查</span>
+            </div>
+            <p class="text-lg font-bold text-heading" id="p-nextVisit"></p>
+          </div>
+        </div>
+
+        <!-- Diagnosis Details -->
+        <div class="bg-white rounded-2xl border border-border-light p-6">
+          <h3 class="font-heading text-base font-semibold text-heading mb-4">诊断详情</h3>
+          <div class="grid sm:grid-cols-2 gap-x-8 gap-y-2 text-sm">
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">病理类型</span><span class="font-medium text-heading" id="p-pathType"></span></div>
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">组织学分级</span><span class="font-medium text-heading" id="p-grade"></span></div>
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">肿瘤大小</span><span class="font-medium text-heading" id="p-tumorSize"></span></div>
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">淋巴结</span><span class="font-medium text-heading" id="p-lymphNode"></span></div>
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">ER</span><span class="font-medium" id="p-er"></span></div>
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">PR</span><span class="font-medium" id="p-pr"></span></div>
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">HER2</span><span class="font-medium text-heading" id="p-her2"></span></div>
+            <div class="flex justify-between py-2 border-b border-border-light"><span class="text-muted">Ki-67</span><span class="font-medium text-heading" id="p-ki67"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Records -->
+      <section id="sec-records" class="section hidden">
+        <h2 class="font-heading text-lg font-bold text-heading mb-6">我的检查记录</h2>
+
+        <!-- Tumor Marker Chart -->
+        <div class="bg-white rounded-2xl border border-border-light p-6 mb-6">
+          <h3 class="font-medium text-heading text-sm mb-4">肿瘤标志物趋势</h3>
+          <div style="height: 260px;"><canvas id="markerChart" aria-label="肿瘤标志物趋势图"></canvas></div>
+        </div>
+
+        <!-- Next Appointment Reminder -->
+        <div class="bg-primary/5 border border-primary/20 rounded-2xl p-5 mb-6 flex items-start gap-4">
+          <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+          </div>
+          <div>
+            <h4 class="font-semibold text-heading text-sm">下次复查提醒</h4>
+            <p class="text-sm text-body mt-1">您的下次复查时间为 <strong id="r-nextVisit" class="text-primary"></strong>，请携带以往检查资料按时到诊。</p>
+            <p class="text-xs text-muted mt-2">检查项目：门诊复查 + 肿瘤标志物 + 肝肾功能</p>
+          </div>
+        </div>
+
+        <!-- Recent results -->
+        <div class="bg-white rounded-2xl border border-border-light p-6">
+          <h3 class="font-medium text-heading text-sm mb-4">最近检验结果 (示例)</h3>
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="bg-surface rounded-xl p-4">
+              <div class="flex justify-between items-center mb-1"><span class="text-sm text-muted">CA15-3</span><span class="text-xs px-2 py-0.5 rounded-full bg-cta/10 text-cta-hover">正常</span></div>
+              <p class="text-xl font-bold text-heading">12.5 <span class="text-sm font-normal text-muted">U/mL</span></p>
+              <p class="text-xs text-muted mt-1">参考值: &lt;25</p>
+            </div>
+            <div class="bg-surface rounded-xl p-4">
+              <div class="flex justify-between items-center mb-1"><span class="text-sm text-muted">CEA</span><span class="text-xs px-2 py-0.5 rounded-full bg-cta/10 text-cta-hover">正常</span></div>
+              <p class="text-xl font-bold text-heading">2.1 <span class="text-sm font-normal text-muted">ng/mL</span></p>
+              <p class="text-xs text-muted mt-1">参考值: &lt;5</p>
+            </div>
+            <div class="bg-surface rounded-xl p-4">
+              <div class="flex justify-between items-center mb-1"><span class="text-sm text-muted">维生素D</span><span class="text-xs px-2 py-0.5 rounded-full bg-warning-light text-warning">偏低</span></div>
+              <p class="text-xl font-bold text-heading">22.3 <span class="text-sm font-normal text-muted">ng/mL</span></p>
+              <p class="text-xs text-muted mt-1">参考值: 30-100</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section: Education -->
+      <section id="sec-education" class="section hidden">
+        <h2 class="font-heading text-lg font-bold text-heading mb-2">健康科普</h2>
+        <p class="text-sm text-muted mb-6">了解乳腺健康知识，科学面对，积极治疗</p>
+
+        <!-- Categories -->
+        <div class="flex gap-2 mb-6 overflow-x-auto pb-1">
+          <button onclick="filterArticles('all')" class="edu-tag active cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium bg-primary text-white transition-colors duration-200 whitespace-nowrap">全部</button>
+          <button onclick="filterArticles('basic')" class="edu-tag cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium bg-white text-muted border border-border-light hover:border-primary hover:text-primary transition-colors duration-200 whitespace-nowrap">基础知识</button>
+          <button onclick="filterArticles('treatment')" class="edu-tag cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium bg-white text-muted border border-border-light hover:border-primary hover:text-primary transition-colors duration-200 whitespace-nowrap">治疗相关</button>
+          <button onclick="filterArticles('recovery')" class="edu-tag cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium bg-white text-muted border border-border-light hover:border-primary hover:text-primary transition-colors duration-200 whitespace-nowrap">康复护理</button>
+          <button onclick="filterArticles('mental')" class="edu-tag cursor-pointer px-4 py-1.5 rounded-full text-xs font-medium bg-white text-muted border border-border-light hover:border-primary hover:text-primary transition-colors duration-200 whitespace-nowrap">心理健康</button>
+        </div>
+
+        <!-- Articles Grid -->
+        <div class="grid sm:grid-cols-2 gap-4" id="articles-grid"></div>
+
+        <!-- Article Detail Modal -->
+        <div id="article-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-16 px-4">
+          <div class="fixed inset-0 bg-heading/40 backdrop-blur-sm" onclick="closeArticle()"></div>
+          <div class="relative bg-white rounded-2xl shadow-2xl border border-border-light w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white border-b border-border-light px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+              <h3 class="font-heading text-base font-bold text-heading" id="article-title"></h3>
+              <button onclick="closeArticle()" class="cursor-pointer w-9 h-9 flex items-center justify-center rounded-lg hover:bg-surface transition-colors duration-200" aria-label="关闭">
+                <svg class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="p-6 prose-sm" id="article-body"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-muted py-4 border-t border-border-light">
+    <p>健康科普内容仅供参考，具体诊疗请遵医嘱</p>
+  </footer>
+
+  <script>
+    if (!requireAuth('patient')) throw new Error('Unauthorized');
+
+    const { user: patientId } = getSession();
+    const patient = getPatientById(patientId);
+
+    if (!patient) { logout(); throw new Error('Patient not found'); }
+
+    // Fill overview data
+    function fillData() {
+      const fields = {
+        'p-name': patient.name,
+        'p-id': patient.id,
+        'p-phase': patient.treatmentPhase || '诊疗中',
+        'p-age': patient.age + '岁',
+        'p-doctor': (patient.doctor || '待分配') + ' 主任医师',
+        'p-diagDate': patient.diagnosisDate,
+        'p-stage': (patient.stage || '-') + '期 (' + (patient.tnm || '') + ')',
+        'p-molecular': patient.molecularType || '-',
+        'p-treatment': patient.currentTreatment || patient.treatmentPhase || '-',
+        'p-nextVisit': patient.nextVisit || '待安排',
+        'p-pathType': patient.pathType || '-',
+        'p-grade': patient.grade || '-',
+        'p-tumorSize': patient.tumorSize || '-',
+        'p-lymphNode': patient.lymphNode || '-',
+        'p-er': patient.er || '-',
+        'p-pr': patient.pr || '-',
+        'p-her2': patient.her2 || '-',
+        'p-ki67': patient.ki67 || '-',
+        'r-nextVisit': patient.nextVisit || '待安排',
+      };
+      Object.entries(fields).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+
+      // Color ER/PR
+      const erEl = document.getElementById('p-er');
+      const prEl = document.getElementById('p-pr');
+      if (erEl && patient.er && patient.er.includes('阳性')) erEl.classList.add('text-cta-hover');
+      else if (erEl) erEl.classList.add('text-heading');
+      if (prEl && patient.pr && patient.pr.includes('阳性')) prEl.classList.add('text-cta-hover');
+      else if (prEl) prEl.classList.add('text-heading');
+    }
+    fillData();
+
+    // Navigation
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('sec-' + name).classList.remove('hidden');
+      document.querySelectorAll('.nav-link').forEach(l => {
+        l.classList.toggle('active', l.dataset.section === name);
+        l.classList.toggle('text-muted', l.dataset.section !== name);
+      });
+      if (name === 'records') initChart();
+      if (name === 'education') renderArticles();
+    }
+
+    // Chart
+    let chartDone = false;
+    function initChart() {
+      if (chartDone) return;
+      chartDone = true;
+      const ctx = document.getElementById('markerChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['25/01', '25/04', '25/07', '25/10', '26/01'],
+          datasets: [
+            { label: 'CA15-3 (U/mL)', data: [28.5,18.2,15.6,13.8,12.5], borderColor: '#0891B2', backgroundColor: 'rgba(8,145,178,0.08)', fill: true, tension: 0.4, pointRadius: 5, pointHoverRadius: 7 },
+            { label: 'CEA (ng/mL)', data: [3.8,3.2,2.8,2.4,2.1], borderColor: '#22C55E', backgroundColor: 'rgba(34,197,94,0.08)', fill: true, tension: 0.4, pointRadius: 5, pointHoverRadius: 7 },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: "'Noto Sans SC'" }, usePointStyle: true, padding: 16 } } },
+          scales: {
+            x: { grid: { color: '#E2E8F0' } },
+            y: { grid: { color: '#E2E8F0' }, beginAtZero: true },
+          },
+        },
+      });
+    }
+
+    // ===== Health Education Articles =====
+    const articles = [
+      {
+        id: 1, cat: 'basic', tag: '基础知识', tagColor: 'bg-primary/10 text-primary',
+        title: '什么是乳腺癌？了解乳腺癌的基本常识',
+        summary: '乳腺癌是发生在乳腺上皮组织的恶性肿瘤，是女性最常见的恶性肿瘤之一。早期发现、早期诊断和早期治疗是提高治愈率的关键。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">什么是乳腺癌？</h4>
+          <p class="text-sm text-body mb-4 leading-relaxed">乳腺癌是发生在乳腺上皮组织的恶性肿瘤。在我国，乳腺癌是女性发病率最高的恶性肿瘤，但随着医学技术的进步，早期乳腺癌的5年生存率已超过90%。</p>
+
+          <h4 class="font-semibold text-heading text-base mb-3">乳腺癌的常见类型</h4>
+          <ul class="text-sm text-body mb-4 space-y-2 list-disc list-inside">
+            <li><strong>浸润性导管癌（IDC）</strong>：最常见的类型，约占70-80%</li>
+            <li><strong>浸润性小叶癌（ILC）</strong>：约占10-15%</li>
+            <li><strong>导管原位癌（DCIS）</strong>：早期阶段，预后良好</li>
+            <li>其他少见类型：黏液癌、髓样癌、管状癌等</li>
+          </ul>
+
+          <h4 class="font-semibold text-heading text-base mb-3">分子分型</h4>
+          <p class="text-sm text-body mb-3 leading-relaxed">根据雌激素受体（ER）、孕激素受体（PR）、HER2等分子标志物，乳腺癌可分为：</p>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="bg-surface rounded-lg p-3"><p class="text-xs font-semibold text-primary mb-1">Luminal A</p><p class="text-xs text-muted">ER/PR阳性，HER2阴性，低增殖。预后最好。</p></div>
+            <div class="bg-surface rounded-lg p-3"><p class="text-xs font-semibold text-primary mb-1">Luminal B</p><p class="text-xs text-muted">ER/PR阳性，HER2可阳可阴，高增殖。</p></div>
+            <div class="bg-surface rounded-lg p-3"><p class="text-xs font-semibold text-primary mb-1">HER2过表达</p><p class="text-xs text-muted">ER/PR阴性，HER2阳性。靶向治疗效果好。</p></div>
+            <div class="bg-surface rounded-lg p-3"><p class="text-xs font-semibold text-primary mb-1">三阴性</p><p class="text-xs text-muted">ER/PR/HER2均阴性。免疫治疗是新选择。</p></div>
+          </div>
+
+          <h4 class="font-semibold text-heading text-base mb-3">早期症状需警惕</h4>
+          <ul class="text-sm text-body space-y-1.5 list-disc list-inside">
+            <li>乳房出现无痛性肿块</li>
+            <li>乳头溢液（特别是血性溢液）</li>
+            <li>乳房皮肤出现"橘皮样"改变</li>
+            <li>乳头内陷或偏向一侧</li>
+            <li>腋窝淋巴结肿大</li>
+          </ul>
+        `,
+      },
+      {
+        id: 2, cat: 'basic', tag: '基础知识', tagColor: 'bg-primary/10 text-primary',
+        title: '乳腺癌的分期与预后：如何理解您的诊断报告',
+        summary: 'TNM分期系统是评估乳腺癌发展程度的国际标准。了解分期有助于理解病情和治疗方案。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">TNM 分期系统</h4>
+          <p class="text-sm text-body mb-4 leading-relaxed">TNM是国际通用的肿瘤分期系统，由三个要素组成：</p>
+          <div class="space-y-3 mb-4">
+            <div class="bg-surface rounded-lg p-4"><p class="text-sm font-semibold text-heading mb-1">T（Tumor）- 肿瘤大小</p><p class="text-xs text-muted">T1: ≤2cm | T2: 2-5cm | T3: >5cm | T4: 侵犯胸壁或皮肤</p></div>
+            <div class="bg-surface rounded-lg p-4"><p class="text-sm font-semibold text-heading mb-1">N（Node）- 淋巴结转移</p><p class="text-xs text-muted">N0: 无转移 | N1: 1-3个 | N2: 4-9个 | N3: ≥10个或锁骨上转移</p></div>
+            <div class="bg-surface rounded-lg p-4"><p class="text-sm font-semibold text-heading mb-1">M（Metastasis）- 远处转移</p><p class="text-xs text-muted">M0: 无远处转移 | M1: 有远处转移（骨、肺、肝、脑等）</p></div>
+          </div>
+
+          <h4 class="font-semibold text-heading text-base mb-3">各期5年生存率</h4>
+          <div class="space-y-2 mb-4">
+            <div class="flex items-center gap-3"><span class="text-xs font-medium text-heading w-12">I期</span><div class="flex-1 bg-border-light rounded-full h-3"><div class="bg-cta rounded-full h-3" style="width:95%"></div></div><span class="text-xs text-muted w-10">~95%</span></div>
+            <div class="flex items-center gap-3"><span class="text-xs font-medium text-heading w-12">II期</span><div class="flex-1 bg-border-light rounded-full h-3"><div class="bg-cta rounded-full h-3" style="width:85%"></div></div><span class="text-xs text-muted w-10">~85%</span></div>
+            <div class="flex items-center gap-3"><span class="text-xs font-medium text-heading w-12">III期</span><div class="flex-1 bg-border-light rounded-full h-3"><div class="bg-warning rounded-full h-3" style="width:60%"></div></div><span class="text-xs text-muted w-10">~60%</span></div>
+          </div>
+          <p class="text-sm text-body leading-relaxed">请记住：这些是统计数据，每个人的情况都不同。现代医学的进步使得即使是较晚期的乳腺癌，通过综合治疗也能获得良好的效果。</p>
+        `,
+      },
+      {
+        id: 3, cat: 'treatment', tag: '治疗相关', tagColor: 'bg-info-light text-info',
+        title: '内分泌治疗：为什么需要坚持5-10年？',
+        summary: '对于激素受体阳性的乳腺癌患者，内分泌治疗是降低复发风险的重要手段。了解药物的作用机制和注意事项。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">什么是内分泌治疗？</h4>
+          <p class="text-sm text-body mb-4 leading-relaxed">内分泌治疗通过降低体内雌激素水平或阻断雌激素对肿瘤细胞的作用，减少乳腺癌复发风险。适用于ER和/或PR阳性的患者（约占乳腺癌的70%）。</p>
+
+          <h4 class="font-semibold text-heading text-base mb-3">常用药物</h4>
+          <div class="space-y-3 mb-4">
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-1">他莫昔芬（TAM）</p>
+              <p class="text-xs text-muted">适用于绝经前患者。通过阻断雌激素受体发挥作用。每日1次，每次20mg。</p>
+            </div>
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-1">芳香化酶抑制剂（AI）</p>
+              <p class="text-xs text-muted">包括来曲唑、阿那曲唑、依西美坦。适用于绝经后患者。抑制雄激素转化为雌激素。</p>
+            </div>
+          </div>
+
+          <h4 class="font-semibold text-heading text-base mb-3">为什么要坚持这么久？</h4>
+          <ul class="text-sm text-body mb-4 space-y-2 list-disc list-inside">
+            <li>乳腺癌的复发可能发生在手术后的5-20年内</li>
+            <li>研究证明5年内分泌治疗可降低约50%的复发风险</li>
+            <li>延长至10年可进一步降低复发风险</li>
+            <li>提前停药会增加复发可能</li>
+          </ul>
+
+          <h4 class="font-semibold text-heading text-base mb-3">常见副作用及应对</h4>
+          <div class="grid grid-cols-1 gap-2">
+            <div class="flex justify-between text-sm py-2 border-b border-border-light"><span class="text-muted">关节疼痛/僵硬</span><span class="text-heading">适度运动、物理治疗、必要时止痛药</span></div>
+            <div class="flex justify-between text-sm py-2 border-b border-border-light"><span class="text-muted">潮热/出汗</span><span class="text-heading">保持凉爽、穿透气衣物、避免辛辣食物</span></div>
+            <div class="flex justify-between text-sm py-2 border-b border-border-light"><span class="text-muted">骨密度下降</span><span class="text-heading">补钙+维生素D、负重运动、定期检测</span></div>
+            <div class="flex justify-between text-sm py-2"><span class="text-muted">血脂异常</span><span class="text-heading">定期监测、健康饮食、必要时药物调整</span></div>
+          </div>
+        `,
+      },
+      {
+        id: 4, cat: 'treatment', tag: '治疗相关', tagColor: 'bg-info-light text-info',
+        title: '保乳手术 vs 全切手术：如何选择最适合自己的方案',
+        summary: '了解两种手术方式的适应症、优缺点和长期疗效，帮助您与医生共同做出最佳决策。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">两种手术方式的比较</h4>
+          <div class="grid sm:grid-cols-2 gap-4 mb-4">
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-bold text-primary mb-2">保乳手术</p>
+              <ul class="text-xs text-body space-y-1.5 list-disc list-inside">
+                <li>切除肿瘤及周围少量正常组织</li>
+                <li>保留大部分乳房外形</li>
+                <li>术后需配合放疗（约5-6周）</li>
+                <li>适合早期、肿瘤较小的患者</li>
+                <li>长期生存率与全切相当</li>
+              </ul>
+            </div>
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-bold text-primary mb-2">全乳切除术</p>
+              <ul class="text-xs text-body space-y-1.5 list-disc list-inside">
+                <li>切除整个乳房组织</li>
+                <li>可同期或延期行乳房重建</li>
+                <li>部分情况下可免除放疗</li>
+                <li>适合肿瘤较大或多灶性病变</li>
+                <li>患者心理适应需要更多支持</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4 class="font-semibold text-heading text-base mb-3">关键信息</h4>
+          <div class="bg-cta/5 border border-cta/20 rounded-lg p-4 mb-4">
+            <p class="text-sm text-body leading-relaxed">大量临床研究已证实：<strong>对于符合保乳条件的患者，保乳手术+放疗的长期生存率与全乳切除术相当。</strong>选择哪种方式应综合考虑肿瘤大小、位置、患者意愿等因素。</p>
+          </div>
+          <p class="text-sm text-body leading-relaxed">与您的主治医师充分沟通，了解各种方案的利弊，做出最适合自己的选择。</p>
+        `,
+      },
+      {
+        id: 5, cat: 'recovery', tag: '康复护理', tagColor: 'bg-cta/10 text-cta-hover',
+        title: '术后康复运动指南：循序渐进恢复活力',
+        summary: '适当的运动有助于术后恢复和降低复发风险。了解不同阶段的运动建议和注意事项。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">运动的益处</h4>
+          <ul class="text-sm text-body mb-4 space-y-1.5 list-disc list-inside">
+            <li>改善疲劳感，提升体能和精力</li>
+            <li>研究表明可降低20-30%的复发风险</li>
+            <li>帮助控制体重（肥胖是乳腺癌复发的风险因素）</li>
+            <li>改善骨密度，对抗内分泌治疗的副作用</li>
+            <li>缓解焦虑和抑郁情绪</li>
+          </ul>
+
+          <h4 class="font-semibold text-heading text-base mb-3">分阶段运动建议</h4>
+          <div class="space-y-3 mb-4">
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-2">术后1-2周：温和活动</p>
+              <p class="text-xs text-body">手指爬墙运动、握拳练习、缓慢抬臂。每天2-3次，每次5-10分钟。避免患侧负重。</p>
+            </div>
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-2">术后2-6周：逐步扩展</p>
+              <p class="text-xs text-body">拉伸运动、肩部画圈、轻度步行（每天20-30分钟）。注意引流管拔除后再增加活动量。</p>
+            </div>
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-2">术后6周以上：规律运动</p>
+              <p class="text-xs text-body">推荐每周150分钟中等强度有氧运动（快走、游泳、骑车）+ 每周2次力量训练。循序渐进增加强度。</p>
+            </div>
+          </div>
+
+          <div class="bg-warning-light border border-warning/20 rounded-lg p-4">
+            <p class="text-sm font-semibold text-warning mb-1">注意事项</p>
+            <ul class="text-xs text-body space-y-1 list-disc list-inside">
+              <li>如有淋巴水肿风险，运动时佩戴压力袖套</li>
+              <li>避免患侧手臂过度负重或受伤</li>
+              <li>化疗期间根据身体状况调整运动强度</li>
+              <li>出现异常疼痛或不适时应立即停止并咨询医生</li>
+            </ul>
+          </div>
+        `,
+      },
+      {
+        id: 6, cat: 'recovery', tag: '康复护理', tagColor: 'bg-cta/10 text-cta-hover',
+        title: '饮食与营养：乳腺癌患者的科学膳食建议',
+        summary: '均衡的饮食有助于恢复体力、增强免疫力。了解哪些食物有益，哪些应该避免。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">饮食总原则</h4>
+          <p class="text-sm text-body mb-4 leading-relaxed">没有单一的"抗癌食物"，科学膳食的核心是均衡、多样、适量。不必刻意忌口，但需要适当调整饮食结构。</p>
+
+          <h4 class="font-semibold text-heading text-base mb-3">推荐食物</h4>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="bg-cta/5 rounded-lg p-3"><p class="text-xs font-semibold text-cta-hover mb-1">蔬菜水果</p><p class="text-xs text-muted">每天至少500g，特别是十字花科蔬菜（西兰花、卷心菜）</p></div>
+            <div class="bg-cta/5 rounded-lg p-3"><p class="text-xs font-semibold text-cta-hover mb-1">优质蛋白</p><p class="text-xs text-muted">鱼、禽肉、蛋、豆制品。化疗期间适当增加蛋白质摄入。</p></div>
+            <div class="bg-cta/5 rounded-lg p-3"><p class="text-xs font-semibold text-cta-hover mb-1">全谷物</p><p class="text-xs text-muted">糙米、燕麦、全麦面包，富含膳食纤维。</p></div>
+            <div class="bg-cta/5 rounded-lg p-3"><p class="text-xs font-semibold text-cta-hover mb-1">富钙食物</p><p class="text-xs text-muted">牛奶、酸奶、豆腐，预防内分泌治疗引起的骨质疏松。</p></div>
+          </div>
+
+          <h4 class="font-semibold text-heading text-base mb-3">需要限制的</h4>
+          <ul class="text-sm text-body mb-4 space-y-1.5 list-disc list-inside">
+            <li><strong>酒精</strong>：明确增加乳腺癌风险，建议完全避免</li>
+            <li><strong>加工肉类</strong>：培根、香肠等加工食品尽量少吃</li>
+            <li><strong>高糖食物</strong>：控制精制糖摄入，维持健康体重</li>
+            <li><strong>保健品</strong>：不推荐自行服用大剂量补充剂，特别是含雌激素的产品</li>
+          </ul>
+
+          <div class="bg-info-light border border-info/20 rounded-lg p-4">
+            <p class="text-sm font-semibold text-info mb-1">关于豆制品</p>
+            <p class="text-xs text-body">大量研究表明，适量食用天然豆制品（豆腐、豆浆）是安全的，甚至可能有保护作用。但不推荐服用大豆异黄酮补充剂。</p>
+          </div>
+        `,
+      },
+      {
+        id: 7, cat: 'mental', tag: '心理健康', tagColor: 'bg-warning-light text-warning',
+        title: '面对乳腺癌：如何应对焦虑与恐惧',
+        summary: '被诊断出乳腺癌后感到害怕和焦虑是正常的反应。了解情绪管理方法，帮助自己走出阴霾。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">正常的情绪反应</h4>
+          <p class="text-sm text-body mb-4 leading-relaxed">确诊后，大多数患者会经历以下情绪阶段，这是完全正常的：</p>
+          <div class="space-y-2 mb-4">
+            <div class="flex items-center gap-3 bg-surface rounded-lg p-3"><span class="text-lg">1</span><div><p class="text-sm font-medium text-heading">震惊与否认</p><p class="text-xs text-muted">"这不可能是真的"</p></div></div>
+            <div class="flex items-center gap-3 bg-surface rounded-lg p-3"><span class="text-lg">2</span><div><p class="text-sm font-medium text-heading">愤怒与恐惧</p><p class="text-xs text-muted">"为什么是我？接下来会怎样？"</p></div></div>
+            <div class="flex items-center gap-3 bg-surface rounded-lg p-3"><span class="text-lg">3</span><div><p class="text-sm font-medium text-heading">悲伤与接受</p><p class="text-xs text-muted">逐渐面对现实，开始积极应对</p></div></div>
+            <div class="flex items-center gap-3 bg-surface rounded-lg p-3"><span class="text-lg">4</span><div><p class="text-sm font-medium text-heading">适应与成长</p><p class="text-xs text-muted">找到新的生活节奏和意义</p></div></div>
+          </div>
+
+          <h4 class="font-semibold text-heading text-base mb-3">实用的应对方法</h4>
+          <ul class="text-sm text-body mb-4 space-y-2 list-disc list-inside">
+            <li><strong>寻求信息</strong>：了解病情有助于减少未知带来的恐惧，但注意从正规渠道获取信息</li>
+            <li><strong>保持社交</strong>：不要独自承受，与家人朋友分享感受</li>
+            <li><strong>加入病友群</strong>：与有相同经历的人交流，获得情感支持和实用建议</li>
+            <li><strong>正念冥想</strong>：每天5-10分钟的冥想练习有助于缓解焦虑</li>
+            <li><strong>保持日常</strong>：尽量维持正常的生活节奏和社会角色</li>
+            <li><strong>专业帮助</strong>：如持续焦虑或抑郁影响日常生活，请寻求心理咨询</li>
+          </ul>
+
+          <div class="bg-primary/5 border border-primary/20 rounded-lg p-4">
+            <p class="text-sm font-semibold text-primary mb-1">记住</p>
+            <p class="text-xs text-body">乳腺癌不是"绝症"。现代医学使大多数乳腺癌患者能够获得长期生存和良好的生活质量。您不是一个人在战斗。</p>
+          </div>
+        `,
+      },
+      {
+        id: 8, cat: 'mental', tag: '心理健康', tagColor: 'bg-warning-light text-warning',
+        title: '家属指南：如何陪伴和支持乳腺癌患者',
+        summary: '家人的支持对患者的康复至关重要。了解如何在不同阶段给予恰当的帮助和关爱。',
+        body: `
+          <h4 class="font-semibold text-heading text-base mb-3">陪伴的力量</h4>
+          <p class="text-sm text-body mb-4 leading-relaxed">研究表明，拥有良好家庭支持的乳腺癌患者，在治疗依从性、心理状态和预后方面都明显更好。家人的角色不可替代。</p>
+
+          <h4 class="font-semibold text-heading text-base mb-3">各阶段的支持要点</h4>
+          <div class="space-y-3 mb-4">
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-2">确诊期</p>
+              <ul class="text-xs text-body space-y-1 list-disc list-inside">
+                <li>陪同就医，帮助记录医生的建议</li>
+                <li>给予情感支持，不要急于"打气"或否认情绪</li>
+                <li>尊重患者的感受，允许她表达悲伤和恐惧</li>
+              </ul>
+            </div>
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-2">治疗期</p>
+              <ul class="text-xs text-body space-y-1 list-disc list-inside">
+                <li>协助管理治疗时间表和用药提醒</li>
+                <li>准备营养可口的饮食，特别是化疗期间</li>
+                <li>分担家务，减轻身体负担</li>
+                <li>保持正常的家庭氛围，不过度紧张</li>
+              </ul>
+            </div>
+            <div class="bg-surface rounded-lg p-4">
+              <p class="text-sm font-semibold text-heading mb-2">康复期</p>
+              <ul class="text-xs text-body space-y-1 list-disc list-inside">
+                <li>鼓励参与社交活动和适度运动</li>
+                <li>陪伴定期复查，帮助缓解"复查焦虑"</li>
+                <li>关注长期用药的副作用，及时沟通</li>
+              </ul>
+            </div>
+          </div>
+
+          <h4 class="font-semibold text-heading text-base mb-3">照顾好自己</h4>
+          <p class="text-sm text-body leading-relaxed">照顾者的身心健康同样重要。适时寻求外部支持，保持自己的社交和休息时间。只有您状态好，才能更好地陪伴家人。</p>
+        `,
+      },
+    ];
+
+    let currentCat = 'all';
+
+    function renderArticles(cat) {
+      if (cat) currentCat = cat;
+      const grid = document.getElementById('articles-grid');
+      const filtered = currentCat === 'all' ? articles : articles.filter(a => a.cat === currentCat);
+      grid.innerHTML = filtered.map(a => `
+        <div class="article-card bg-white rounded-xl border border-border-light p-5 transition-all duration-200" onclick="openArticle(${a.id})">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-xs px-2.5 py-0.5 rounded-full font-medium ${a.tagColor}">${a.tag}</span>
+          </div>
+          <h4 class="font-semibold text-heading text-sm mb-2 line-clamp-2">${a.title}</h4>
+          <p class="text-xs text-muted leading-relaxed line-clamp-3">${a.summary}</p>
+          <div class="mt-3 flex items-center gap-1 text-xs text-primary font-medium">
+            <span>阅读全文</span>
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterArticles(cat) {
+      currentCat = cat;
+      document.querySelectorAll('.edu-tag').forEach(t => {
+        const isActive = t.textContent.trim() === ({all:'全部',basic:'基础知识',treatment:'治疗相关',recovery:'康复护理',mental:'心理健康'})[cat];
+        t.classList.toggle('bg-primary', isActive);
+        t.classList.toggle('text-white', isActive);
+        t.classList.toggle('bg-white', !isActive);
+        t.classList.toggle('text-muted', !isActive);
+        t.classList.toggle('border', !isActive);
+        t.classList.toggle('border-border-light', !isActive);
+      });
+      renderArticles();
+    }
+
+    function openArticle(id) {
+      const a = articles.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('article-title').textContent = a.title;
+      document.getElementById('article-body').innerHTML = a.body;
+      document.getElementById('article-modal').classList.remove('hidden');
+    }
+
+    function closeArticle() {
+      document.getElementById('article-modal').classList.add('hidden');
+    }
+
+    // Init articles for first render
+    renderArticles();
+  </script>
+</body>
+</html>

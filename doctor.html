@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>医生工作站 - 乳腺健康档案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="shared.js"></script>
+  <style>
+    body { font-family: 'Noto Sans SC', 'Figtree', sans-serif; }
+    h1,h2,h3,h4 { font-family: 'Figtree', 'Noto Sans SC', sans-serif; }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation-duration: 0.01ms!important; transition-duration: 0.01ms!important; }
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F0FDFA; }
+    ::-webkit-scrollbar-thumb { background: #0891B2; border-radius: 3px; }
+    .input-field:focus { border-color: #0891B2; box-shadow: 0 0 0 3px rgba(8,145,178,0.15); }
+    .sidebar-link.active { background-color: rgba(8,145,178,0.1); color: #0891B2; font-weight: 600; }
+    .patient-row { cursor: pointer; }
+    .patient-row:hover { background-color: #F0FDFA; }
+    .modal-overlay { background: rgba(15,23,42,0.4); backdrop-filter: blur(4px); }
+  </style>
+</head>
+<body class="bg-surface text-body min-h-screen">
+
+  <!-- Nav -->
+  <nav class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-border-light px-4 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+        </div>
+        <div>
+          <h1 class="font-heading text-base font-bold text-heading leading-tight">医生工作站</h1>
+          <p class="text-xs text-muted" id="doctor-name-display">张明 主任医师</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden sm:inline text-xs text-muted bg-surface px-3 py-1.5 rounded-lg">乳腺外科</span>
+        <button onclick="logout()" class="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm text-muted hover:text-danger hover:bg-danger-light transition-colors duration-200">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/></svg>
+          退出
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="pt-20 pb-12 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- Stats -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6" aria-label="统计概览">
+        <div class="bg-white rounded-xl border border-border-light p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+            </div>
+            <span class="text-sm text-muted">在管患者</span>
+          </div>
+          <p class="text-2xl font-bold text-heading" id="stat-total">0</p>
+        </div>
+        <div class="bg-white rounded-xl border border-border-light p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-lg bg-warning-light flex items-center justify-center">
+              <svg class="w-5 h-5 text-warning" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <span class="text-sm text-muted">本周待复查</span>
+          </div>
+          <p class="text-2xl font-bold text-heading" id="stat-upcoming">1</p>
+        </div>
+        <div class="bg-white rounded-xl border border-border-light p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-lg bg-info-light flex items-center justify-center">
+              <svg class="w-5 h-5 text-info" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+            </div>
+            <span class="text-sm text-muted">治疗中</span>
+          </div>
+          <p class="text-2xl font-bold text-heading" id="stat-treating">2</p>
+        </div>
+        <div class="bg-white rounded-xl border border-border-light p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-9 h-9 rounded-lg bg-cta/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-cta" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <span class="text-sm text-muted">随访中</span>
+          </div>
+          <p class="text-2xl font-bold text-heading" id="stat-followup">1</p>
+        </div>
+      </section>
+
+      <!-- Search + Add -->
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <div class="flex-1 relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+          <input type="text" id="search-input" oninput="filterPatients()" placeholder="搜索患者姓名、档案号..."
+            class="input-field w-full pl-10 pr-4 py-2.5 border border-border rounded-xl text-sm bg-white outline-none transition-all duration-200">
+        </div>
+        <button onclick="openModal()" class="cursor-pointer flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary-dark transition-colors duration-200 whitespace-nowrap">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          新建档案
+        </button>
+      </div>
+
+      <!-- Patient List -->
+      <div class="bg-white rounded-2xl border border-border-light overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm" id="patient-table">
+            <thead>
+              <tr class="border-b border-border-light bg-surface/50">
+                <th class="text-left py-3 px-4 font-semibold text-heading">档案号</th>
+                <th class="text-left py-3 px-4 font-semibold text-heading">姓名</th>
+                <th class="text-left py-3 px-4 font-semibold text-heading hidden sm:table-cell">年龄</th>
+                <th class="text-left py-3 px-4 font-semibold text-heading hidden md:table-cell">分期</th>
+                <th class="text-left py-3 px-4 font-semibold text-heading hidden md:table-cell">分子分型</th>
+                <th class="text-left py-3 px-4 font-semibold text-heading">治疗阶段</th>
+                <th class="text-left py-3 px-4 font-semibold text-heading hidden lg:table-cell">下次复查</th>
+                <th class="text-left py-3 px-4 font-semibold text-heading">操作</th>
+              </tr>
+            </thead>
+            <tbody id="patient-tbody"></tbody>
+          </table>
+        </div>
+        <div id="empty-state" class="hidden p-12 text-center">
+          <svg class="w-12 h-12 text-border mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          <p class="text-muted text-sm">未找到匹配的患者档案</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal: New/Edit Patient -->
+  <div id="patient-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center pt-20 px-4">
+    <div class="modal-overlay fixed inset-0" onclick="closeModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl border border-border-light w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white border-b border-border-light px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+        <h2 class="font-heading text-lg font-bold text-heading" id="modal-title">新建患者档案</h2>
+        <button onclick="closeModal()" class="cursor-pointer w-9 h-9 flex items-center justify-center rounded-lg hover:bg-surface transition-colors duration-200" aria-label="关闭">
+          <svg class="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="patient-form" onsubmit="handleSavePatient(event)" class="p-6">
+        <input type="hidden" id="edit-id">
+
+        <!-- Basic Info -->
+        <fieldset class="mb-6">
+          <legend class="text-sm font-semibold text-heading mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+            基本信息
+          </legend>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="f-name" class="block text-xs font-medium text-muted mb-1">姓名 *</label>
+              <input type="text" id="f-name" required class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200">
+            </div>
+            <div>
+              <label for="f-gender" class="block text-xs font-medium text-muted mb-1">性别</label>
+              <select id="f-gender" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200 bg-white">
+                <option value="女">女</option>
+                <option value="男">男</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-birthday" class="block text-xs font-medium text-muted mb-1">出生日期 *</label>
+              <input type="date" id="f-birthday" required class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200">
+            </div>
+            <div>
+              <label for="f-phone" class="block text-xs font-medium text-muted mb-1">联系电话</label>
+              <input type="tel" id="f-phone" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200" placeholder="138xxxx5678">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Diagnosis -->
+        <fieldset class="mb-6">
+          <legend class="text-sm font-semibold text-heading mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            诊断信息
+          </legend>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="f-diagnosisDate" class="block text-xs font-medium text-muted mb-1">确诊日期 *</label>
+              <input type="date" id="f-diagnosisDate" required class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200">
+            </div>
+            <div>
+              <label for="f-pathType" class="block text-xs font-medium text-muted mb-1">病理类型 *</label>
+              <select id="f-pathType" required class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200 bg-white">
+                <option value="">请选择</option>
+                <option value="浸润性导管癌 (IDC)">浸润性导管癌 (IDC)</option>
+                <option value="浸润性小叶癌 (ILC)">浸润性小叶癌 (ILC)</option>
+                <option value="导管原位癌 (DCIS)">导管原位癌 (DCIS)</option>
+                <option value="粘液癌">粘液癌</option>
+                <option value="髓样癌">髓样癌</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-stage" class="block text-xs font-medium text-muted mb-1">临床分期</label>
+              <select id="f-stage" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200 bg-white">
+                <option value="">请选择</option>
+                <option value="0">0期 (原位癌)</option>
+                <option value="IA">IA期</option>
+                <option value="IB">IB期</option>
+                <option value="IIA">IIA期</option>
+                <option value="IIB">IIB期</option>
+                <option value="IIIA">IIIA期</option>
+                <option value="IIIB">IIIB期</option>
+                <option value="IIIC">IIIC期</option>
+                <option value="IV">IV期</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-tnm" class="block text-xs font-medium text-muted mb-1">TNM 分期</label>
+              <input type="text" id="f-tnm" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200" placeholder="如: T2N0M0">
+            </div>
+            <div>
+              <label for="f-grade" class="block text-xs font-medium text-muted mb-1">组织学分级</label>
+              <select id="f-grade" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200 bg-white">
+                <option value="">请选择</option>
+                <option value="I级">I级 (高分化)</option>
+                <option value="II级">II级 (中分化)</option>
+                <option value="III级">III级 (低分化)</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-tumorSize" class="block text-xs font-medium text-muted mb-1">肿瘤大小</label>
+              <input type="text" id="f-tumorSize" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200" placeholder="如: 2.3 × 1.8 cm">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Molecular -->
+        <fieldset class="mb-6">
+          <legend class="text-sm font-semibold text-heading mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-primary" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3"/></svg>
+            分子分型
+          </legend>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="f-er" class="block text-xs font-medium text-muted mb-1">ER (雌激素受体)</label>
+              <input type="text" id="f-er" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200" placeholder="如: 阳性 (90%)">
+            </div>
+            <div>
+              <label for="f-pr" class="block text-xs font-medium text-muted mb-1">PR (孕激素受体)</label>
+              <input type="text" id="f-pr" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200" placeholder="如: 阳性 (75%)">
+            </div>
+            <div>
+              <label for="f-her2" class="block text-xs font-medium text-muted mb-1">HER2</label>
+              <input type="text" id="f-her2" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200" placeholder="如: 阴性 (1+)">
+            </div>
+            <div>
+              <label for="f-ki67" class="block text-xs font-medium text-muted mb-1">Ki-67</label>
+              <input type="text" id="f-ki67" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200" placeholder="如: 20%">
+            </div>
+            <div>
+              <label for="f-molecularType" class="block text-xs font-medium text-muted mb-1">分子分型</label>
+              <select id="f-molecularType" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200 bg-white">
+                <option value="">请选择</option>
+                <option value="Luminal A">Luminal A</option>
+                <option value="Luminal B (HER2-)">Luminal B (HER2-)</option>
+                <option value="Luminal B (HER2+)">Luminal B (HER2+)</option>
+                <option value="HER2 过表达">HER2 过表达</option>
+                <option value="三阴性">三阴性 (TNBC)</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-treatmentPhase" class="block text-xs font-medium text-muted mb-1">当前治疗阶段</label>
+              <select id="f-treatmentPhase" class="input-field w-full px-3 py-2 border border-border rounded-lg text-sm outline-none transition-all duration-200 bg-white">
+                <option value="">请选择</option>
+                <option value="新辅助化疗">新辅助化疗</option>
+                <option value="待手术">待手术</option>
+                <option value="化疗中">术后化疗中</option>
+                <option value="放疗中">放疗中</option>
+                <option value="靶向治疗">靶向治疗中</option>
+                <option value="内分泌治疗中">内分泌治疗中</option>
+                <option value="术后随访">术后随访</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Submit -->
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeModal()" class="cursor-pointer flex-1 py-2.5 border border-border rounded-xl text-sm font-medium text-muted hover:bg-surface transition-colors duration-200">
+            取消
+          </button>
+          <button type="submit" class="cursor-pointer flex-1 py-2.5 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary-dark transition-colors duration-200">
+            保存档案
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-heading text-white px-5 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2 transition-all duration-300">
+    <svg class="w-5 h-5 text-cta" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    if (!requireAuth('doctor')) throw new Error('Unauthorized');
+
+    const FORM_FIELDS = ['name','gender','birthday','phone','diagnosisDate','pathType','stage','tnm','grade','tumorSize','er','pr','her2','ki67','molecularType','treatmentPhase'];
+
+    // Render patient list
+    function renderPatients(patients) {
+      const tbody = document.getElementById('patient-tbody');
+      const empty = document.getElementById('empty-state');
+      if (!patients || patients.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = patients.map(p => `
+        <tr class="patient-row border-b border-border-light transition-colors duration-150" onclick="editPatient('${p.id}')">
+          <td class="py-3 px-4 font-mono text-xs text-primary">${p.id}</td>
+          <td class="py-3 px-4 font-medium text-heading">${p.name}</td>
+          <td class="py-3 px-4 text-muted hidden sm:table-cell">${p.age}岁</td>
+          <td class="py-3 px-4 hidden md:table-cell"><span class="px-2 py-0.5 rounded-full text-xs ${stageColor(p.stage)}">${p.stage || '-'}期</span></td>
+          <td class="py-3 px-4 hidden md:table-cell text-muted">${p.molecularType || '-'}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-xs ${phaseColor(p.treatmentPhase)}">${p.treatmentPhase || '-'}</span></td>
+          <td class="py-3 px-4 hidden lg:table-cell text-muted">${p.nextVisit || '-'}</td>
+          <td class="py-3 px-4">
+            <button onclick="event.stopPropagation(); editPatient('${p.id}')" class="cursor-pointer text-primary hover:text-primary-dark text-xs font-medium">编辑</button>
+          </td>
+        </tr>
+      `).join('');
+
+      // Update stats
+      document.getElementById('stat-total').textContent = patients.length;
+    }
+
+    function stageColor(stage) {
+      if (!stage) return 'bg-border/30 text-muted';
+      if (stage.startsWith('I') && !stage.startsWith('II')) return 'bg-cta/10 text-cta-hover';
+      if (stage.startsWith('II')) return 'bg-warning-light text-warning';
+      return 'bg-danger-light text-danger';
+    }
+
+    function phaseColor(phase) {
+      if (!phase) return 'bg-border/30 text-muted';
+      if (phase.includes('随访')) return 'bg-cta/10 text-cta-hover';
+      if (phase.includes('化疗') || phase.includes('放疗') || phase.includes('靶向')) return 'bg-info-light text-info';
+      if (phase.includes('内分泌')) return 'bg-primary/10 text-primary';
+      return 'bg-warning-light text-warning';
+    }
+
+    function filterPatients() {
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const all = getPatients();
+      if (!query) { renderPatients(all); return; }
+      const filtered = all.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        p.id.toLowerCase().includes(query) ||
+        (p.molecularType || '').toLowerCase().includes(query)
+      );
+      renderPatients(filtered);
+    }
+
+    // Modal
+    function openModal(editId) {
+      document.getElementById('patient-modal').classList.remove('hidden');
+      document.getElementById('modal-title').textContent = editId ? '编辑患者档案' : '新建患者档案';
+      document.getElementById('edit-id').value = editId || '';
+
+      if (editId) {
+        const p = getPatientById(editId);
+        if (p) FORM_FIELDS.forEach(f => {
+          const el = document.getElementById('f-' + f);
+          if (el) el.value = p[f] || '';
+        });
+      } else {
+        document.getElementById('patient-form').reset();
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('patient-modal').classList.add('hidden');
+    }
+
+    function editPatient(id) {
+      openModal(id);
+    }
+
+    function handleSavePatient(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-id').value;
+      const data = {};
+      FORM_FIELDS.forEach(f => {
+        data[f] = document.getElementById('f-' + f).value.trim();
+      });
+
+      // Calculate age
+      if (data.birthday) {
+        const birth = new Date(data.birthday);
+        const today = new Date();
+        data.age = today.getFullYear() - birth.getFullYear();
+      }
+
+      if (editId) {
+        updatePatient(editId, data);
+        showToast('档案更新成功');
+      } else {
+        data.id = generatePatientId();
+        data.password = '123456';
+        data.doctor = getSession().user === 'lifang' ? '李芳' : '张明';
+        data.nextVisit = '';
+        addPatient(data);
+        showToast('新档案创建成功，档案号: ' + data.id);
+      }
+
+      closeModal();
+      renderPatients(getPatients());
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // Init
+    renderPatients(getPatients());
+  </script>
+</body>
+</html>
